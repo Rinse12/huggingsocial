@@ -6,7 +6,7 @@ Static site, no build step: `index.html`, `style.css`, `main.js`.
 
 | Placeholder | Where | Get it from |
 |---|---|---|
-| `BUTTONDOWN_API_KEY` | Worker secret (not in the repo) | Buttondown → Settings → API. Set with `npx wrangler secret put BUTTONDOWN_API_KEY` or in the Cloudflare dashboard (Workers → huggingsocial → Settings → Variables and Secrets). The form posts to our own `/api/subscribe` (`worker.js`), which creates the subscriber via Buttondown's API with `type: unactivated` (double opt-in stays on), each checkbox as a `tag`, and the free-text field as `metadata.note`. Your Buttondown username never appears in the page. |
+| `BUTTONDOWN_API_KEY` | Worker secret (not in the repo) | Buttondown → Settings → API. Set with `npx wrangler secret put BUTTONDOWN_API_KEY` or in the Cloudflare dashboard (Workers → huggingsocial → Settings → Variables and Secrets). The form posts to our own `/api/subscribe` (`worker.js`), which creates the subscriber via Buttondown's API with `type: unactivated` (double opt-in stays on), the checked boxes joined into `metadata.interests` (Buttondown tags need a paid plan), and the free-text field as `metadata.note`. Your Buttondown username never appears in the page. |
 
 ## Deploy (Cloudflare Workers, static assets)
 

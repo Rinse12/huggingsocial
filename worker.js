@@ -43,15 +43,18 @@ async function subscribe(request, env) {
   const tags = (Array.isArray(body.tags) ? body.tags : []).filter((t) => ALLOWED_TAGS.has(t));
   const note = String(body.note || '').trim().slice(0, MAX_NOTE);
 
-  const payload = { email_address: email, type: 'unactivated', tags };
-  if (note) payload.metadata = { note };
+  // Tags are a paid Buttondown feature, so interests go into metadata instead.
+  const metadata = {};
+  if (tags.length) metadata.interests = tags.join(', ');
+  if (note) metadata.note = note;
+  const payload = { email_address: email, type: 'unactivated', metadata };
 
   const res = await fetch('https://api.buttondown.com/v1/subscribers', {
     method: 'POST',
     headers: {
       Authorization: `Token ${env.BUTTONDOWN_API_KEY}`,
       'content-type': 'application/json',
-      // If the email already exists, add the new tags/metadata instead of failing.
+      // If the email already exists, merge the new metadata instead of failing.
       'X-Buttondown-Collision-Behavior': 'add',
     },
     body: JSON.stringify(payload),
