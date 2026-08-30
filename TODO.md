@@ -3,7 +3,7 @@
 Open work and undecided questions. Decisions already made are in [DESIGN.md](DESIGN.md).
 
 ## Pre-build (gauge interest)
-- [ ] Landing page + newsletter signup. Checkboxes after email: volunteer as dev (TS/libp2p), dev (Rust/libtorrent),
+- [x] Landing page + newsletter signup (`web/`, placeholders for Buttondown username + Cloudflare analytics token — see `web/README.md`). Checkboxes after email: volunteer as dev (TS/libp2p), dev (Rust/libtorrent),
       design, run a hub, run an indexer, run a seedbox / just seed, **I publish models and want to receive
       tips/sponsorship** (supply), **I'd tip authors of models I use** (demand). "Run a hub/seedbox" count is the key
       metric; the publisher checkbox measures the indie-dev monetization story.
@@ -35,7 +35,7 @@ Open work and undecided questions. Decisions already made are in [DESIGN.md](DES
       from transformers import AutoModelForCausalLM
       model = AutoModelForCausalLM.from_pretrained("mistralai/Mistral-7B-Instruct-v0.3")
       ```
-- [ ] Landing page FAQ. Seed with:
+- [x] Landing page FAQ. Seed with:
       - *What is the social layer?* BitSocial ([bitsocial.net](https://bitsocial.net)): a peer-to-peer social protocol on
         IPFS/libp2p where communities are owned by keypairs, not accounts. Do not mention its planned payment layer/token.
       - *Is this a crypto project / is there a token?* No. HuggingSocial has no token and will not have one.
