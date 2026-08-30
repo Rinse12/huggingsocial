@@ -35,6 +35,11 @@ A listing is a BitSocial post whose body carries a JSON manifest:
   "base_model": "org/base",
   "tags": ["text-generation", "gguf", "q4_k_m"],
   "card_md": "...markdown model card...",
+  "funding": [
+    { "type": "github", "value": "https://github.com/sponsors/org" },
+    { "type": "ko-fi",  "value": "https://ko-fi.com/org" },
+    { "type": "btc",    "value": "bc1q..." }
+  ],
   "files": [
     { "path": "model-00001-of-00002.safetensors", "size": 4999999999, "sha256": "..." }
   ],
@@ -50,6 +55,9 @@ A listing is a BitSocial post whose body carries a JSON manifest:
 - **Hub operator signature** (BitSocial acceptance) = "this hub accepted it".
 - **Versioning:** each version is immutable (its checksums/infohash). "Latest" is the publisher's most recent
   signed state; the client shows the version list from the publisher's posts.
+- **`funding`** (optional): `{ type, value, ...future props }[]` — the author's sponsor links / addresses. The client
+  renders them as links (icon/QR per known `type`, plain link for unknown types). No payment logic in v1; direct
+  tipping arrives with BitSocial's tipping feature and its tip messages on posts. Tip totals are never a ranking input.
 - Community members can add sources (e.g. a new magnet) in replies; the client renders these with lower trust
   than sources in the signed listing.
 
@@ -103,6 +111,8 @@ A listing is a BitSocial post whose body carries a JSON manifest:
 - Attaches magnets when found: Academic Torrents, HuggingBay, sha256 matching.
 - Start with top-N repos by downloads; shard into multiple hubs if operator-side scale requires it.
 - Run under an identity separate from the project; encourage others to run their own instances.
+- The scraper key sets no `author.wallets` and no `funding` of its own, so mirrored listings show no tip UI for the
+  mirror operator. If the upstream model card declares sponsor links, copy them into `funding`.
 - Side effect: if a repo is removed upstream, the manifest and checksums persist and anyone with the files can add a magnet.
 
 ## 9. Search
