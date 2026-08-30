@@ -1,4 +1,4 @@
-# huggingsocial.app landing page
+# huggingsocial.co landing page
 
 Static site, no build step: `index.html`, `style.css`, `main.js`.
 
@@ -12,7 +12,7 @@ Static site, no build step: `index.html`, `style.css`, `main.js`.
 
 `wrangler.jsonc` at the repo root points Workers at `web/`. The Cloudflare project is connected to
 `Rinse12/huggingsocial`, branch `master`, no build command, deploy command `npx wrangler deploy`.
-Custom domain: project → Domains → add `huggingsocial.app`.
+Custom domain: project → Domains → add `huggingsocial.co`.
 
 Analytics: Cloudflare Web Analytics is enabled on the zone with automatic snippet injection, so
 there is no analytics tag in `index.html`.
