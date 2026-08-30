@@ -1,5 +1,10 @@
 {
   "name": "huggingsocial",
+  "main": "worker.js",
   "compatibility_date": "2026-08-30",
-  "assets": { "directory": "./web" }
+  "assets": {
+    "directory": "./web",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  }
 }

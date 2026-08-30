@@ -154,7 +154,7 @@ model = AutoModelForCausalLM.from_pretrained("mistralai/Mistral-7B-Instruct-v0.3
 
   <!-- Signup form template. main.js clones it into each .signup-wrap. -->
   <template id="signup-template">
-    <form class="signup" method="post" action="https://buttondown.com/api/emails/embed-subscribe/randomLsss">
+    <form class="signup" method="post" action="/api/subscribe">
       <label class="email">
         <span>Email</span>
         <input type="email" name="email" required placeholder="you@example.com" autocomplete="email">
@@ -174,7 +174,6 @@ model = AutoModelForCausalLM.from_pretrained("mistralai/Mistral-7B-Instruct-v0.3
         <span>Anything to add? <small>(optional)</small></span>
         <input type="text" name="metadata__note" maxlength="500" placeholder="A model you'd want mirrored, a hub you'd run, a question…">
       </label>
-      <input type="hidden" name="embed" value="1">
       <button type="submit">Keep me posted</button>
       <p class="fine" data-status>You'll get a confirmation email. No tracking pixels, unsubscribe any time.</p>
     </form>

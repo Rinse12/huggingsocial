@@ -26,38 +26,48 @@
   });
 })();
 
-// Submit the signup form in place. Buttondown's embed endpoint allows CORS,
-// so on success we show a message without leaving the page. If Buttondown
-// answers with anything but 2xx (validation error, CAPTCHA challenge), we fall
-// back to a normal same-tab form submit so the user can follow its response.
+// Submit the signup form in place via our Worker endpoint (worker.js), which
+// creates the subscriber through Buttondown's API: no CAPTCHA page, no redirect.
+// Without JavaScript the form still posts straight to Buttondown's embed endpoint.
 (function () {
   document.querySelectorAll('form.signup').forEach((form) => {
     const status = form.querySelector('[data-status]');
     const button = form.querySelector('button[type="submit"]');
+
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       button.disabled = true;
+      status.classList.remove('error');
       status.textContent = 'Sending…';
 
+      const tags = [...form.querySelectorAll('input[name="tag"]:checked')].map((i) => i.value);
+      const payload = {
+        email: form.elements.email.value,
+        tags,
+        note: form.elements.metadata__note.value,
+      };
+
+      let result;
       try {
-        const res = await fetch(form.action, {
+        const res = await fetch('/api/subscribe', {
           method: 'POST',
-          body: new FormData(form), // keeps every checked `tag` checkbox
-          headers: { Accept: 'application/json' },
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(payload),
         });
-        if (res.ok) {
-          const picked = form.querySelectorAll('input[name="tag"]:checked').length;
-          status.textContent =
-            'Thanks! Check your inbox for a confirmation email' +
-            (picked ? ` (we noted ${picked} interest${picked > 1 ? 's' : ''})` : '') + '.';
-          form.querySelectorAll('input').forEach((i) => (i.disabled = true));
-          return;
-        }
-      } catch (_) {
-        // network/CORS failure: fall through to native submit
+        result = await res.json();
+        if (!res.ok) throw new Error(result.error || 'Something went wrong.');
+      } catch (err) {
+        status.classList.add('error');
+        status.textContent = (err && err.message) || 'Something went wrong.';
+        button.disabled = false;
+        return;
       }
-      button.disabled = false;
-      form.submit(); // form.submit() bypasses this listener, so no loop
+
+      const n = tags.length;
+      status.textContent =
+        'Thanks! Check your inbox for a confirmation email' +
+        (n ? ` (we noted ${n} interest${n > 1 ? 's' : ''})` : '') + '.';
+      form.querySelectorAll('input').forEach((i) => (i.disabled = true));
     });
   });
 })();
