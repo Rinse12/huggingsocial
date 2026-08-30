@@ -2,8 +2,8 @@
 
 **BitTorrent moves the weights. BitSocial keeps the index and the conversation out of anyone's hands.**
 
-HuggingSocial is a peer-to-peer place to find, discuss and download open AI models. Think of it as a
-Hugging Face that no company owns: the list of models, the model cards, the comments and the votes all
+HuggingSocial is a peer-to-peer place to find, discuss and download open AI models and datasets. It is a
+model hub that no company owns: the list of models, the model cards, the comments and the votes all
 live on a peer-to-peer network, and the model files themselves are fetched over BitTorrent (or plain
 HTTP mirrors), verified on your machine with checksums.
 

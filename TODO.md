@@ -16,7 +16,7 @@ Open work and undecided questions. Decisions already made are in [DESIGN.md](DES
       ```
 
       ```sh
-      # Drop-in replacement for the Hugging Face Hub: point HF_ENDPOINT at your local
+      # Point HF_ENDPOINT at your local
       # HuggingSocial node and every download is fully P2P, verified, and never touches huggingface.co
       export HF_ENDPOINT=http://127.0.0.1:8123
       hf download mistralai/Mistral-7B-Instruct-v0.3

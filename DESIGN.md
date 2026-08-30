@@ -82,7 +82,7 @@ A listing is a BitSocial post whose body carries a JSON manifest:
 
 - `hs pull org/model[@version]` resolves the listing, downloads from available sources, verifies, and places files
   in a local cache layout that `transformers`, llama.cpp and ollama can load directly.
-- This is a v1 requirement: without it HuggingSocial is "a site I visit when HF removed something"; with it, it is a drop-in mirror.
+- This is a v1 requirement: without it HuggingSocial is "a site I visit when HF removed something"; with it, existing tooling downloads over P2P without changes.
 - `hs serve` (also embedded in the desktop app) exposes a local HTTP endpoint (default `http://127.0.0.1:8123`) that
   emulates the Hugging Face Hub API from signed listings, so `HF_ENDPOINT=http://127.0.0.1:8123` makes
   `huggingface_hub`, `transformers`, the `hf` CLI and llama.cpp (`-hf`) download over P2P unchanged:
