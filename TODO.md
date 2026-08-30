@@ -5,6 +5,31 @@ Open work and undecided questions. Decisions already made are in [DESIGN.md](DES
 ## Pre-build (gauge interest)
 - [ ] Landing page + newsletter signup. Checkboxes after email: volunteer as dev (TS/libp2p), dev (Rust/libtorrent),
       design, run a hub, run an indexer, run a seedbox / just seed. "Run a hub/seedbox" count is the key metric.
+      Show the CLI on the landing page, three snippets:
+
+      ```sh
+      # Pull a model over BitTorrent/IPFS and verify it against the signed listing
+      hs pull mistralai/Mistral-7B-Instruct-v0.3
+
+      # Seed what you downloaded so the model stays available
+      hs seed mistralai/Mistral-7B-Instruct-v0.3
+      ```
+
+      ```sh
+      # Drop-in replacement for the Hugging Face Hub: point HF_ENDPOINT at your local
+      # HuggingSocial node and every download is fully P2P, verified, and never touches huggingface.co
+      export HF_ENDPOINT=http://127.0.0.1:8123
+      hf download mistralai/Mistral-7B-Instruct-v0.3
+      llama-server -hf bartowski/Mistral-7B-Instruct-v0.3-GGUF:Q4_K_M
+      ```
+
+      ```python
+      # Same thing from Python — transformers/huggingface_hub honor HF_ENDPOINT,
+      # so existing code works unchanged and the weights arrive over P2P
+      import os; os.environ["HF_ENDPOINT"] = "http://127.0.0.1:8123"
+      from transformers import AutoModelForCausalLM
+      model = AutoModelForCausalLM.from_pretrained("mistralai/Mistral-7B-Instruct-v0.3")
+      ```
 - [ ] Create donation addresses (BTC, ETH, XMR, ETC, USDT — specify chain, e.g. ERC-20/TRC-20) and write `DONATIONS.md`,
       embedded in README and on the website. Consider a signed message from the project key next to the addresses.
 

@@ -83,6 +83,18 @@ A listing is a BitSocial post whose body carries a JSON manifest:
 - `hs pull org/model[@version]` resolves the listing, downloads from available sources, verifies, and places files
   in a local cache layout that `transformers`, llama.cpp and ollama can load directly.
 - This is a v1 requirement: without it HuggingSocial is "a site I visit when HF removed something"; with it, it is a drop-in mirror.
+- `hs serve` (also embedded in the desktop app) exposes a local HTTP endpoint (default `http://127.0.0.1:8123`) that
+  emulates the Hugging Face Hub API from signed listings, so `HF_ENDPOINT=http://127.0.0.1:8123` makes
+  `huggingface_hub`, `transformers`, the `hf` CLI and llama.cpp (`-hf`) download over P2P unchanged:
+  - `GET /api/models/{repo}[/revision/{rev}]` — synthesized from the manifest (`files[]` → `siblings`, `version` → `sha`,
+    `card_md`, `tags`, `license`).
+  - `HEAD /{repo}/resolve/{rev}/{path}` — `ETag`/`X-Linked-Etag` = sha256, `X-Linked-Size` from the manifest; answered
+    without fetching bytes.
+  - `GET /{repo}/resolve/{rev}/{path}` — fetches via `sources[]`, verifies, streams verified bytes (range requests supported).
+  - `GET /v2/{repo}/manifests/{tag}` and `/v2/{repo}/blobs/sha256:*` — the registry routes HF exposes for Ollama/llama.cpp,
+    so `ollama pull 127.0.0.1:8123/org/model:Q4_K_M --insecure` works. Ollama ignores `HF_ENDPOINT`
+    (`hf.co/...` is hard-coded); an upstream env-var patch is a nice-to-have.
+  - Auth/upload endpoints return 501.
 
 ## 8. Bootstrap hub (HF mirror scraper)
 
