@@ -20,7 +20,7 @@
     <a class="wordmark" href="#">hugging<span>social</span></a>
     <nav>
       <a href="#how">How it works</a>
-      <a href="#cli">CLI</a>
+      <a href="#roadmap">Roadmap</a>
       <a href="#faq">FAQ</a>
       <a href="https://github.com/Rinse12/huggingsocial" rel="noopener">GitHub</a>
       <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle theme">
@@ -34,10 +34,12 @@
       <h1>Find, discuss and download AI models — peer to peer.</h1>
       <p class="sub">BitTorrent moves the weights. BitSocial keeps the index and the conversation out of anyone's hands.</p>
       <p>
-        HuggingSocial is a model hub that no company owns. The list of models, the model cards, the comments
-        and the votes live on a peer-to-peer network; the weights themselves arrive over BitTorrent, IPFS or
-        plain HTTP mirrors and are checksum-verified on your machine. We're building the MVP — sign up to hear
-        when it's ready, or tell us how you'd like to help.
+        HuggingSocial is a model hub that no company owns. Anyone can publish a model straight to a hub —
+        no Hugging Face required — and the list of models, the model cards, the comments and the votes live
+        on a peer-to-peer network. The weights arrive over BitTorrent, IPFS or plain HTTP mirrors and are
+        checksum-verified on your machine, so a model, once published, stays available even when a company
+        or a court takes it down. We're building the MVP — sign up to hear when it's ready, or tell us how
+        you'd like to help.
       </p>
       <div class="signup-wrap" id="signup">
         <!-- form is cloned here by main.js -->
@@ -50,7 +52,10 @@
         Almost every open model lives on one website, and in August 2026 Nvidia agreed to buy it. The places
         where people <em>talk</em> about models — Reddit, Discord — are companies too. When one entity controls
         where models are stored, the next thing that gets controlled is which models are visible, which are
-        removed, and which conversations are allowed. A torrent index helps with storage, but indexes get taken
+        removed, and which conversations are allowed. That's not hypothetical: models have already vanished,
+        removed by the platform (<a href="https://thegradient.pub/gpt-4chan-lessons/" rel="noopener">GPT-4chan</a>)
+        and wiped by corporate takedown (<a href="https://github.com/github/dmca/blob/master/2023/03/2023-03-21-meta.md" rel="noopener">Meta's
+        DMCA against 403 LLaMA repositories</a>). A torrent index helps with storage, but indexes get taken
         down and a torrent tells you nothing about who published a file.
         <a href="https://github.com/Rinse12/huggingsocial#why-is-this-needed" rel="noopener">Read the full argument →</a>
       </p>
@@ -72,32 +77,31 @@
           <p>Model cards, benchmarks, "does this quant run on my GPU", fine-tune requests and license debates happen in the same hubs, with moderation set by each hub, not by a platform.</p>
         </article>
       </div>
-      <p class="note">HuggingSocial hosts nothing. We build the client and tooling. Anyone can run a hub, an index, or a seedbox.</p>
+      <p class="note">HuggingSocial hosts nothing. We build the client and tooling. Anyone can run a hub, an index, or a seedbox — there is no central server or domain to block, which is what makes the network censorship-resistant: it keeps working where huggingface.co doesn't.</p>
     </section>
 
-    <section id="cli">
-      <h2>Your existing tools, over P2P</h2>
-      <p>A CLI to pull and seed, and a local endpoint that speaks the Hugging Face Hub API — so <code>transformers</code>, <code>llama.cpp</code> and the <code>hf</code> CLI download over the network unchanged.</p>
+    <section id="roadmap">
+      <h2>What we're building</h2>
+      <p><span class="badge">Roadmap</span> Nothing below is shipped yet — this is the v1 plan, and the reason we're asking for your email and your code.</p>
+      <ul class="roadmap">
+        <li><strong>Desktop app</strong> — fully peer-to-peer: a built-in torrent engine pulls the weights from the swarm and seeds what you download, so models stay available.</li>
+        <li><strong>Browser app</strong> — a light node: browsing, verification and discussion run fully P2P over BitSocial, and weights download over WebTorrent from peers that seed to browsers. A tab can't seed back — that's what the desktop app is for.</li>
+        <li><strong>Your existing tools, unchanged</strong> — a local endpoint that speaks the Hugging Face Hub API: point <code>HF_ENDPOINT</code> at it and <code>transformers</code>, <code>llama.cpp</code> and the <code>hf</code> CLI download over the network without touching huggingface.co.</li>
+        <li><strong>CLI</strong> — <code>hs pull</code> to download and verify a model, <code>hs seed</code> to keep it alive.</li>
+        <li><strong>Direct support for authors</strong> — model authors supported by the people who run their models. No platform, no cut.</li>
+      </ul>
+    </section>
 
-      <pre><code><span class="c"># Pull a model over BitTorrent/IPFS and verify it against the signed listing</span>
-hs pull mistralai/Mistral-7B-Instruct-v0.3
-
-<span class="c"># Seed what you downloaded so the model stays available</span>
-hs seed mistralai/Mistral-7B-Instruct-v0.3</code></pre>
-
-      <pre><code><span class="c"># Point HF_ENDPOINT at your local HuggingSocial node and every download
-# is fully P2P, verified, and never touches huggingface.co</span>
-export HF_ENDPOINT=http://127.0.0.1:8123
-hf download mistralai/Mistral-7B-Instruct-v0.3
-llama-server -hf bartowski/Mistral-7B-Instruct-v0.3-GGUF:Q4_K_M</code></pre>
-
-      <pre><code><span class="c"># Same thing from Python — transformers/huggingface_hub honor HF_ENDPOINT,
-# so existing code works unchanged and the weights arrive over P2P</span>
-import os; os.environ["HF_ENDPOINT"] = "http://127.0.0.1:8123"
-from transformers import AutoModelForCausalLM
-model = AutoModelForCausalLM.from_pretrained("mistralai/Mistral-7B-Instruct-v0.3")</code></pre>
-
-      <p class="roadmap-line"><span class="badge">Roadmap</span> Model authors can be supported directly by the people who run their models — no platform, no cut.</p>
+    <section id="grassroots">
+      <h2>A grassroots project</h2>
+      <p>
+        There is no company behind HuggingSocial — no investors, no token, nothing to sell you. Every line is
+        free software under <a href="https://github.com/Rinse12/huggingsocial/blob/main/LICENSE" rel="noopener">GPL-3.0</a>:
+        the clients, the tooling, this website. It gets built if the people who want it build it. If you write
+        TypeScript/libp2p or Rust/libtorrent, design interfaces, or can run a hub or a seedbox, tick a box in
+        the <a href="#signup">signup form</a> or come say hi on
+        <a href="https://github.com/Rinse12/huggingsocial" rel="noopener">GitHub</a>.
+      </p>
     </section>
 
     <section id="faq">
@@ -109,6 +113,10 @@ model = AutoModelForCausalLM.from_pretrained("mistralai/Mistral-7B-Instruct-v0.3
       <details>
         <summary>How is this different from a torrent index?</summary>
         <p>A torrent index gives you files. HuggingSocial gives you a <em>signed</em> listing — who published it, which version, which checksums — plus the discussion around it, in a community that can't be taken down by a hosting provider. Torrents are just one of the ways the bytes arrive.</p>
+      </details>
+      <details>
+        <summary>Is this just a Hugging Face mirror?</summary>
+        <p>No. Mirror sites re-serve Hugging Face's catalog; HuggingSocial is a place to <em>publish</em>. Anyone can post a model to a hub directly — no Hugging Face account, no permission from us — and it gets the same signed listing, checksums and discussion as anything mirrored. A first hub mirroring popular models is the bootstrap, not the product.</p>
       </details>
       <details>
         <summary>What is the social layer?</summary>
@@ -147,6 +155,7 @@ model = AutoModelForCausalLM.from_pretrained("mistralai/Mistral-7B-Instruct-v0.3
     <p>
       <a href="https://github.com/Rinse12/huggingsocial" rel="noopener">GitHub</a> ·
       <a href="https://github.com/Rinse12/huggingsocial/blob/main/DESIGN.md" rel="noopener">Design doc</a> ·
+      <a href="https://github.com/Rinse12/huggingsocial/blob/main/LICENSE" rel="noopener">GPL-3.0</a> ·
       <a href="https://bitsocial.net" rel="noopener">BitSocial</a>
     </p>
     <p class="fine">HuggingSocial is not affiliated with or endorsed by Hugging Face, Inc. or Nvidia.</p>

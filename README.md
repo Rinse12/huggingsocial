@@ -16,7 +16,9 @@ that can change their rules, sell, or be pressured at any time.
 
 When one entity controls where models are stored, the next thing that gets controlled is which models
 are visible, which are removed, and which conversations are allowed. Hugging Face has already removed
-models it did not like. A torrent index would help with storage, but torrent indexes get taken down too,
+models it did not like ([GPT-4chan](https://thegradient.pub/gpt-4chan-lessons/)), and corporate takedowns
+have wiped community copies ([Meta's DMCA against 403 LLaMA repositories](https://github.com/github/dmca/blob/master/2023/03/2023-03-21-meta.md)).
+A torrent index would help with storage, but torrent indexes get taken down too,
 and a torrent tells you nothing about *who* published a file.
 
 HuggingSocial fixes the three parts together:
@@ -40,8 +42,13 @@ HuggingSocial fixes the three parts together:
 
 ## Status
 
-Brainstorm / design stage. We are gauging interest before building — see the newsletter on the website.
-Technical design is in [DESIGN.md](DESIGN.md); open work is in [TODO.md](TODO.md).
+In design and early development. Sign up to the newsletter on the website to hear when there's
+something to run. Technical design is in [DESIGN.md](DESIGN.md); open work is in [TODO.md](TODO.md).
+
+## License
+
+Free software, [GPL-3.0-or-later](LICENSE) — the clients, the tooling, the website. Contributions
+welcome: pick something from [TODO.md](TODO.md) or open an issue.
 
 ## Donations
 
