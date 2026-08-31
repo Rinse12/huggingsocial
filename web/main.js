@@ -28,8 +28,26 @@
 
 // Submit the signup form in place via our Worker endpoint (worker.js), which
 // creates the subscriber through Buttondown's API: no CAPTCHA page, no redirect.
-// Without JavaScript the form still posts straight to Buttondown's embed endpoint.
+// A Cloudflare Turnstile widget rendered inside each form vouches that the
+// visitor is human; worker.js verifies the token and bypasses Buttondown's
+// firewall (which was blocking legitimate signups).
 (function () {
+  // Cloudflare test key (always passes, shows a testing widget).
+  // TODO: replace with the real site key for huggingsocial.co.
+  const TURNSTILE_SITE_KEY = '1x00000000000000000000AA';
+  const widgets = new WeakMap();
+
+  window.onTurnstileLoad = () => {
+    document.querySelectorAll('form.signup').forEach((form) => {
+      const id = window.turnstile.render(form.querySelector('.turnstile-slot'), {
+        sitekey: TURNSTILE_SITE_KEY,
+        theme: 'auto',
+        'response-field': false,
+      });
+      widgets.set(form, id);
+    });
+  };
+
   document.querySelectorAll('form.signup').forEach((form) => {
     const status = form.querySelector('[data-status]');
     const button = form.querySelector('button[type="submit"]');
@@ -40,11 +58,22 @@
       status.classList.remove('error');
       status.textContent = 'Sending…';
 
+      const token = window.turnstile && widgets.has(form)
+        ? window.turnstile.getResponse(widgets.get(form))
+        : '';
+      if (!token) {
+        status.classList.add('error');
+        status.textContent = "Please complete the human check above (it may still be loading).";
+        button.disabled = false;
+        return;
+      }
+
       const tags = [...form.querySelectorAll('input[name="tag"]:checked')].map((i) => i.value);
       const payload = {
         email: form.elements.email.value,
         tags,
         note: form.elements.metadata__note.value,
+        turnstileToken: token,
       };
 
       let result;
@@ -60,6 +89,8 @@
         status.classList.add('error');
         status.textContent = (err && err.message) || 'Something went wrong.';
         button.disabled = false;
+        // Turnstile tokens are single-use; get a fresh one for the retry.
+        if (window.turnstile && widgets.has(form)) window.turnstile.reset(widgets.get(form));
         return;
       }
 

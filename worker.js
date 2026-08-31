@@ -17,8 +17,21 @@ const json = (body, status = 200) =>
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
   });
 
+async function verifyTurnstile(env, token, ip) {
+  const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ secret: env.TURNSTILE_SECRET_KEY, response: token, remoteip: ip }),
+  });
+  const v = await res.json().catch(() => ({}));
+  if (!v.success) console.error('Turnstile rejected token', v['error-codes']);
+  return !!v.success;
+}
+
 async function subscribe(request, env) {
-  if (!env.BUTTONDOWN_API_KEY) return json({ error: 'Signup is not configured yet.' }, 500);
+  if (!env.BUTTONDOWN_API_KEY || !env.TURNSTILE_SECRET_KEY) {
+    return json({ error: 'Signup is not configured yet.' }, 500);
+  }
 
   // Accept JSON (main.js) or a plain form post (no-JS fallback).
   let body;
@@ -26,7 +39,7 @@ async function subscribe(request, env) {
   try {
     if (isForm) {
       const fd = await request.formData();
-      body = { email: fd.get('email'), tags: fd.getAll('tag'), note: fd.get('metadata__note') };
+      body = { email: fd.get('email'), tags: fd.getAll('tag'), note: fd.get('metadata__note'), turnstileToken: fd.get('cf-turnstile-response') };
     } else {
       body = await request.json();
     }
@@ -40,6 +53,12 @@ async function subscribe(request, env) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
     return reply({ error: 'Please enter a valid email address.' }, 400);
   }
+  const token = String(body.turnstileToken || '');
+  if (!token) return reply({ error: 'Please complete the human check.' }, 400);
+  if (!(await verifyTurnstile(env, token, request.headers.get('CF-Connecting-IP')))) {
+    return reply({ error: 'Human check failed — please try again.' }, 400);
+  }
+
   const tags = (Array.isArray(body.tags) ? body.tags : []).filter((t) => ALLOWED_TAGS.has(t));
   const note = String(body.note || '').trim().slice(0, MAX_NOTE);
 
@@ -56,6 +75,9 @@ async function subscribe(request, env) {
       'content-type': 'application/json',
       // If the email already exists, merge the new metadata instead of failing.
       'X-Buttondown-Collision-Behavior': 'add',
+      // Turnstile already vouched for this visitor; skip Buttondown's firewall,
+      // which was blocking legitimate signups.
+      'X-Buttondown-Bypass-Firewall': 'true',
     },
     body: JSON.stringify(payload),
   });

@@ -174,11 +174,14 @@ model = AutoModelForCausalLM.from_pretrained("mistralai/Mistral-7B-Instruct-v0.3
         <span>Anything to add? <small>(optional)</small></span>
         <input type="text" name="metadata__note" maxlength="500" placeholder="A model you'd want mirrored, a hub you'd run, a question…">
       </label>
+      <div class="turnstile-slot"></div>
       <button type="submit">Keep me posted</button>
       <p class="fine" data-status>You'll get a confirmation email. No tracking pixels, unsubscribe any time.</p>
     </form>
   </template>
 
   <script src="main.js"></script>
+  <!-- Loaded after main.js so window.onTurnstileLoad is defined before it runs. -->
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad&render=explicit" async defer></script>
 </body>
 </html>
