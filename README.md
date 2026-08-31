@@ -11,7 +11,7 @@ HTTP mirrors), verified on your machine with checksums.
 
 Almost all open AI models live on one website, Hugging Face. In August 2026 Nvidia agreed to buy it for
 roughly $13 billion. Whatever you think of Nvidia, the open-model ecosystem now has a single owner for
-its hosting — and the places where people *talk* about models (Reddit, Discord) are also companies
+its hosting, and the places where people *talk* about models (Reddit, Discord) are also companies
 that can change their rules, sell, or be pressured at any time.
 
 When one entity controls where models are stored, the next thing that gets controlled is which models
@@ -23,11 +23,11 @@ and a torrent tells you nothing about *who* published a file.
 
 HuggingSocial fixes the three parts together:
 
-- **Discovery** — the index of models is held by communities ("hubs") that are controlled by cryptographic
+- **Discovery.** The index of models is held by communities ("hubs") that are controlled by cryptographic
   keys, not by accounts on a website. Nobody can delete a hub except its owner.
-- **Provenance** — every model listing is signed by whoever published it, and every download is checked
+- **Provenance.** Every model listing is signed by whoever published it, and every download is checked
   against the checksums in that listing. A poisoned re-upload will simply fail verification.
-- **Discourse** — model cards, benchmarks, "does this quant run on my GPU", fine-tune requests and
+- **Discourse.** Model cards, benchmarks, "does this quant run on my GPU", fine-tune requests and
   license debates happen in the same hubs, with moderation set by each hub, not by a platform.
 
 ## How it works (short version)
@@ -47,7 +47,7 @@ something to run. Technical design is in [DESIGN.md](DESIGN.md); open work is in
 
 ## License
 
-Free software, [GPL-3.0-or-later](LICENSE) — the clients, the tooling, the website. Contributions
+Free software, [GPL-3.0-or-later](LICENSE): the clients, the tooling, the website. Contributions
 welcome: pick something from [TODO.md](TODO.md) or open an issue.
 
 ## Donations
