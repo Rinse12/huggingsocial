@@ -219,32 +219,31 @@
         <details>
           <summary>Who hosts the weights?</summary>
           <p>
-            Nobody in particular: BitTorrent swarms, HTTP mirrors (including
-            Hugging Face), IPFS. We host nothing. Downloaders seed by default,
-            which is what keeps the long tail alive.
+            Peers in BitTorrent swarms, HTTP mirrors (including Hugging Face),
+            IPFS. Downloaders seed by default, which is what keeps the long tail
+            of models alive.
           </p>
         </details>
         <details>
           <summary>How do I know a download is genuine?</summary>
           <p>
             Listings are signed by the publisher and list the sha256 of every
-            file. The client hashes what it downloads and compares — a mismatch
-            is a hard failure, whichever source the bytes came from.
+            file. The client hashes what it downloads and verifies checksum.
           </p>
         </details>
         <details>
           <summary>Is this legal?</summary>
           <p>
-            HuggingSocial is a client plus link-only metadata. There is no
-            default hub, and each hub is responsible for what it accepts — the
-            same way a browser isn't responsible for the sites you visit.
+            HuggingSocial is a p2p client. There is no default hub, and each hub
+            is responsible for what it accepts. The same way a browser isn't
+            responsible for the sites you visit.
           </p>
         </details>
         <details>
           <summary>Can model authors get paid?</summary>
           <p>
             Listings carry the author's own sponsor links (GitHub Sponsors,
-            Ko-fi, addresses…). Direct tipping from the client is on the
+            Ko-fi, crypto addresses…). Direct tipping from the client is on the
             roadmap.
           </p>
         </details>
