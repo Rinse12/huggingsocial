@@ -17,6 +17,8 @@ const json = (body, status = 200) =>
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
   });
 
+const TURNSTILE_HOSTNAMES = new Set(['huggingsocial.co', 'www.huggingsocial.co', 'localhost']);
+
 async function verifyTurnstile(env, token, ip) {
   const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
     method: 'POST',
@@ -24,8 +26,9 @@ async function verifyTurnstile(env, token, ip) {
     body: JSON.stringify({ secret: env.TURNSTILE_SECRET_KEY, response: token, remoteip: ip }),
   });
   const v = await res.json().catch(() => ({}));
-  if (!v.success) console.error('Turnstile rejected token', v['error-codes']);
-  return !!v.success;
+  const ok = !!v.success && v.action === 'signup' && TURNSTILE_HOSTNAMES.has(v.hostname);
+  if (!ok) console.error('Turnstile rejected token', v['error-codes'], v.action, v.hostname);
+  return ok;
 }
 
 async function subscribe(request, env) {

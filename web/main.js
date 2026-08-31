@@ -32,15 +32,14 @@
 // visitor is human; worker.js verifies the token and bypasses Buttondown's
 // firewall (which was blocking legitimate signups).
 (function () {
-  // Cloudflare test key (always passes, shows a testing widget).
-  // TODO: replace with the real site key for huggingsocial.co.
-  const TURNSTILE_SITE_KEY = '1x00000000000000000000AA';
+  const TURNSTILE_SITE_KEY = '0x4AAAAAAEijv8BRCi_Dwqu3';
   const widgets = new WeakMap();
 
   window.onTurnstileLoad = () => {
     document.querySelectorAll('form.signup').forEach((form) => {
       const id = window.turnstile.render(form.querySelector('.turnstile-slot'), {
         sitekey: TURNSTILE_SITE_KEY,
+        action: 'signup',
         theme: 'auto',
         'response-field': false,
       });
