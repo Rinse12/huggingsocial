@@ -3,12 +3,12 @@
 Open work and undecided questions. Decisions already made are in [DESIGN.md](DESIGN.md).
 
 ## Pre-build (gauge interest)
-- [x] Landing page + newsletter signup (`web/`, placeholders for Buttondown username + Cloudflare analytics token — see `web/README.md`). Checkboxes after email: volunteer as dev (TS/libp2p), dev (Rust/libtorrent),
+- [x] Landing page + newsletter signup (`web/`, placeholders for Buttondown username + Cloudflare analytics token, see `web/README.md`). Checkboxes after email: volunteer as dev (TS/libp2p), dev (Rust/libtorrent),
       design, run a hub, run an indexer, run a seedbox / just seed, **I publish models and want to receive
       tips/sponsorship** (supply), **I'd tip authors of models I use** (demand). "Run a hub/seedbox" count is the key
       metric; the publisher checkbox measures the indie-dev monetization story.
       One monetization line on the page, labeled roadmap, nothing more:
-      > Model authors can be supported directly by the people who run their models — no platform, no cut. (Roadmap)
+      > Model authors can be supported directly by the people who run their models: no platform, no cut. (Roadmap)
       Do not mention BSO, Bitsocial Chain or any token anywhere on the page.
       Show the CLI on the landing page, three snippets:
 
@@ -29,7 +29,7 @@ Open work and undecided questions. Decisions already made are in [DESIGN.md](DES
       ```
 
       ```python
-      # Same thing from Python — transformers/huggingface_hub honor HF_ENDPOINT,
+      # Same thing from Python: transformers/huggingface_hub honor HF_ENDPOINT,
       # so existing code works unchanged and the weights arrive over P2P
       import os; os.environ["HF_ENDPOINT"] = "http://127.0.0.1:8123"
       from transformers import AutoModelForCausalLM
@@ -44,7 +44,7 @@ Open work and undecided questions. Decisions already made are in [DESIGN.md](DES
       - *Is this legal?* Client + link-only metadata; no default hub; each hub is responsible for what it accepts.
       - *Can model authors get paid?* Listings carry the author's sponsor links (`funding`); direct tipping comes later
         with BitSocial's tipping feature.
-- [ ] Create donation addresses (BTC, ETH, XMR, ETC, USDT — specify chain, e.g. ERC-20/TRC-20) and write `DONATIONS.md`,
+- [ ] Create donation addresses (BTC, ETH, XMR, ETC, USDT with the chain specified, e.g. ERC-20/TRC-20) and write `DONATIONS.md`,
       embedded in README and on the website. Consider a signed message from the project key next to the addresses.
 
 ## Design questions
@@ -54,14 +54,14 @@ Open work and undecided questions. Decisions already made are in [DESIGN.md](DES
 - [ ] Decide whether the `hf-mirror` scraper mirrors datasets from day one (cheap, same schema) even though the client scope is models-only in v1.
 - [ ] Finalize the model manifest schema within BitSocial post schema scope (what goes in body vs. dedicated fields).
 - [ ] Ask BitSocial devs: largest community by post count that runs comfortably today; operator cost curve
-      (page regeneration + pinning) at 100k–1M posts. Decides scraper sharding / top-N.
+      (page regeneration + pinning) at 100k to 1M posts. Decides scraper sharding / top-N.
 - [ ] Ask BitSocial devs (tipping): when tipping / tip messages on posts ship, tips should be visible on the listing and
       author; HuggingSocial will not use tip totals as a ranking signal.
 - [ ] **Monetization (roadmap, not v1):** v1 ships only the `funding` links in the manifest (DESIGN §3). Actual tipping
       waits for BitSocial's tipping feature (unchecked on their roadmap; `author.wallets` field exists in the protocol but
       nothing consumes it for payments yet). Ideas for later: `hs pull` / HF_ENDPOINT proxy nudging "tip the author after
       download"; recurring support is out of scope (not a Patreon).
-- [ ] Web client downloads: WebTorrent vs. libtorrent swarms — who runs hybrid seeders?
+- [ ] Web client downloads: WebTorrent vs. libtorrent swarms, and who runs hybrid seeders?
 - [ ] Who runs the first `hf-mirror` hub and under what identity (separate from the project).
 - [ ] bitsocial-indexer: contribute an embeddable "indexing library" split, or run it as a sidecar process in the desktop app?
 - [ ] Legal posture review (frontend-only, no default hub, link-only metadata).

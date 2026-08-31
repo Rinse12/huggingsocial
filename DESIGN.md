@@ -1,4 +1,4 @@
-# HuggingSocial — technical design
+# HuggingSocial technical design
 
 Status: draft, decisions recorded from the initial brainstorm (Aug 2026). Open items live in [TODO.md](TODO.md).
 
@@ -55,7 +55,7 @@ A listing is a BitSocial post whose body carries a JSON manifest:
 - **Hub operator signature** (BitSocial acceptance) = "this hub accepted it".
 - **Versioning:** each version is immutable (its checksums/infohash). "Latest" is the publisher's most recent
   signed state; the client shows the version list from the publisher's posts.
-- **`funding`** (optional): `{ type, value, ...future props }[]` — the author's sponsor links / addresses. The client
+- **`funding`** (optional): `{ type, value, ...future props }[]`, the author's sponsor links / addresses. The client
   renders them as links (icon/QR per known `type`, plain link for unknown types). No payment logic in v1; direct
   tipping arrives with BitSocial's tipping feature and its tip messages on posts. Tip totals are never a ranking input.
 - Community members can add sources (e.g. a new magnet) in replies; the client renders these with lower trust
@@ -94,12 +94,12 @@ A listing is a BitSocial post whose body carries a JSON manifest:
 - `hs serve` (also embedded in the desktop app) exposes a local HTTP endpoint (default `http://127.0.0.1:8123`) that
   emulates the Hugging Face Hub API from signed listings, so `HF_ENDPOINT=http://127.0.0.1:8123` makes
   `huggingface_hub`, `transformers`, the `hf` CLI and llama.cpp (`-hf`) download over P2P unchanged:
-  - `GET /api/models/{repo}[/revision/{rev}]` — synthesized from the manifest (`files[]` → `siblings`, `version` → `sha`,
+  - `GET /api/models/{repo}[/revision/{rev}]`: synthesized from the manifest (`files[]` → `siblings`, `version` → `sha`,
     `card_md`, `tags`, `license`).
-  - `HEAD /{repo}/resolve/{rev}/{path}` — `ETag`/`X-Linked-Etag` = sha256, `X-Linked-Size` from the manifest; answered
+  - `HEAD /{repo}/resolve/{rev}/{path}`: `ETag`/`X-Linked-Etag` = sha256, `X-Linked-Size` from the manifest; answered
     without fetching bytes.
-  - `GET /{repo}/resolve/{rev}/{path}` — fetches via `sources[]`, verifies, streams verified bytes (range requests supported).
-  - `GET /v2/{repo}/manifests/{tag}` and `/v2/{repo}/blobs/sha256:*` — the registry routes HF exposes for Ollama/llama.cpp,
+  - `GET /{repo}/resolve/{rev}/{path}`: fetches via `sources[]`, verifies, streams verified bytes (range requests supported).
+  - `GET /v2/{repo}/manifests/{tag}` and `/v2/{repo}/blobs/sha256:*`: the registry routes HF exposes for Ollama/llama.cpp,
     so `ollama pull 127.0.0.1:8123/org/model:Q4_K_M --insecure` works. Ollama ignores `HF_ENDPOINT`
     (`hf.co/...` is hard-coded); an upstream env-var patch is a nice-to-have.
   - Auth/upload endpoints return 501.
@@ -118,7 +118,7 @@ A listing is a BitSocial post whose body carries a JSON manifest:
 ## 9. Search
 
 - The client keeps a configurable list of indexer URLs (bitsocial-indexer instances) and queries several in
-  parallel, merging results — the same pattern BitSocial uses for HTTP routers.
+  parallel, merging results, the same pattern BitSocial uses for HTTP routers.
 - A **local** indexer (`http://localhost:PORT`) is just another entry in that list, so "trust a third party" and
   "trust only yourself" are the same mechanism.
 - Indexer results are hints only: the client fetches the real post from the hub and verifies signatures, so an
