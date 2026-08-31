@@ -146,7 +146,7 @@ button.button { font: inherit; font-weight: 600; border: none; cursor: pointer; 
 @media (min-width: 720px) {
   .hero-grid:has(.hero-art) { grid-template-columns: minmax(0, 1fr) minmax(240px, 320px); }
 }
-.hero-art { display: grid; gap: 1.1rem; align-content: center; }
+.hero-art { display: grid; gap: 0.8rem; align-content: center; }
 .story-step { display: grid; gap: 0.4rem; }
 .story-step svg { width: 100%; height: auto; display: block; }
 .story-cap { font-size: 0.82rem; line-height: 1.45; margin: 0; }

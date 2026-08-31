@@ -8,13 +8,13 @@
     </title>
     <meta
       name="description"
-      content="A peer-to-peer place to find, discuss and download open AI models. BitTorrent moves the weights. Bitsocial keeps the index and the conversation out of anyone's hands."
+      content="A peer-to-peer place to find, discuss and download open AI models. No company owns it, hosts it, or can shut it down: BitTorrent moves the weights, keypair-owned hubs hold the index and the conversation."
     />
     <link rel="canonical" href="https://huggingsocial.co/" />
     <meta property="og:title" content="HuggingSocial" />
     <meta
       property="og:description"
-      content="Find, discuss and download AI models, peer to peer. AI models nobody can delete."
+      content="Find, discuss and download AI models, peer to peer. No company owns it, hosts it, or can shut it down."
     />
     <meta property="og:url" content="https://huggingsocial.co/" />
     <meta property="og:type" content="website" />
@@ -62,12 +62,7 @@
         <div class="hero-grid">
           <div class="hero-copy">
             <h1>Find, discuss and download AI models. Peer to peer.</h1>
-            <p>
-              HuggingSocial is an AI platform and a model hub that no company
-              owns. Anyone can publish a model straight to the network, and the
-              list of models, the model cards, the comments and the votes live
-              on a peer-to-peer network.
-            </p>
+            <p>No company owns it, hosts it, or can shut it down.</p>
             <p class="hero-cta">
               <button type="button" class="button" data-signup-open>
                 Join the waitlist / Contribute
@@ -79,14 +74,27 @@
             <div class="story-step">
               <svg
                 viewBox="0 0 300 52"
-                data-vignette="publish"
+                data-vignette="create"
                 role="img"
-                aria-label="A publisher sends a signed listing to a hub"
+                aria-label="Anyone creates a hub, a signed record announced to listening peers"
               ></svg>
               <p class="story-cap">
-                <span class="step">1</span>A publisher posts a model to a hub as
-                a <b>signed listing</b>
-                <small>· anyone can, no account or permission</small>
+                <span class="step">1</span>Anyone <b>creates a hub</b>: a
+                mutable record only their keys can update
+                <small>· gossiped to the rest of the p2p network</small>
+              </p>
+            </div>
+            <div class="story-step">
+              <svg
+                viewBox="0 0 300 52"
+                data-vignette="publish"
+                role="img"
+                aria-label="A publisher gossips a signed listing to the network and a hub picks it up"
+              ></svg>
+              <p class="story-cap">
+                <span class="step">2</span>A publisher gossips a
+                <b>signed listing</b> to the network
+                <small>· hubs listening pick it up</small>
               </p>
             </div>
             <div class="story-step">
@@ -97,9 +105,9 @@
                 aria-label="The hub's listing and discussion spread to peers"
               ></svg>
               <p class="story-cap">
-                <span class="step">2</span>Hubs spread the listing and its
+                <span class="step">3</span>Hubs spread the listing and its
                 discussion <b>peer to peer</b>
-                <small>· over Bitsocial, nobody can take them down</small>
+                <small>· over a p2p pubsub network</small>
               </p>
             </div>
             <div class="story-step">
@@ -110,7 +118,7 @@
                 aria-label="Peers, including you, exchange and seed the model weights"
               ></svg>
               <p class="story-cap">
-                <span class="step">3</span>Peers <b>download and seed</b> the
+                <span class="step">4</span>Peers <b>download and seed</b> the
                 weights
                 <small>· over BitTorrent, keeping every model alive</small>
               </p>
@@ -267,6 +275,18 @@
             peer-to-peer social protocol on IPFS/libp2p where communities are
             owned by keypairs. A hub is a Bitsocial community; a model listing
             is a post in it.
+          </p>
+        </details>
+        <details>
+          <summary>How do you prevent spam if anyone can publish?</summary>
+          <p>
+            Each hub sets its own challenge. Publishing is a pubsub exchange:
+            the publisher gossips the signed post to the network, the hub's
+            operator node hears it and replies with its challenge (a captcha,
+            an allowlist, a token gate…), and only answers that pass get
+            written into the hub's record. A post that never passes never
+            enters the record, so readers never see it. Spam control is per
+            hub, not platform-wide.
           </p>
         </details>
         <details>

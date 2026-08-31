@@ -48,9 +48,10 @@
   });
 })();
 
-// Hero "how it works" vignettes: three small animated SVG scenes (publish to
-// a hub, index spreads over Bitsocial, peers swarm the weights over
-// BitTorrent). Packets only move when the OS doesn't ask for reduced motion.
+// Hero "how it works" vignettes: four small animated SVG scenes (create a
+// hub, gossip a listing to the network, the index spreads over pubsub,
+// peers swarm the weights over BitTorrent). Packets only move when the OS
+// doesn't ask for reduced motion.
 (function () {
   const NS = 'http://www.w3.org/2000/svg';
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -132,6 +133,32 @@
   };
 
   const VIGNETTES = {
+    // The founder mints the hub record beside them (ring pulses into being);
+    // the announcement, not the record, reaches listening peers as dots.
+    create(svg) {
+      dashedLine(svg, [92, 20], [224, 12]);
+      dashedLine(svg, [92, 20], [252, 32]);
+      if (!reduced) {
+        [[224, 12], [252, 32]].forEach((p, i) => {
+          const dot = el('circle', { r: 2.2, fill: 'var(--accent)' }, svg);
+          glide(dot, [92, 20], p, 2.6, -(i * 1.1));
+        });
+      }
+      person(svg, 30, 20);
+      signedDoc(svg).setAttribute('transform', 'translate(76 20)');
+      el('circle', {
+        cx: 76, cy: 20, r: 13, fill: 'none',
+        stroke: 'var(--accent)', 'stroke-width': 1.4,
+      }, svg);
+      el('circle', {
+        cx: 76, cy: 20, r: 13, fill: 'none',
+        stroke: 'var(--accent)', 'stroke-width': 1.4, class: 'hub-ring',
+      }, svg);
+      monitor(svg, 238, 12);
+      monitor(svg, 266, 32);
+      tag(svg, 76, 46, 'hub');
+      tag(svg, 238, 48, 'peers');
+    },
     publish(svg) {
       dashedLine(svg, [40, 20], [254, 20]);
       el('path', { d: 'M248 16 L256 20 L248 24 Z', fill: 'var(--muted)', opacity: 0.7 }, svg);
