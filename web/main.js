@@ -35,13 +35,26 @@
   const TURNSTILE_SITE_KEY = '0x4AAAAAAEijv8BRCi_Dwqu3';
   const widgets = new WeakMap();
 
+  // The submit button stays greyed out until the Turnstile check is solved.
+  const READY_LABEL = 'Keep me posted';
+  const WAITING_LABEL = 'Solve the check above first';
+  const setReady = (form, ready) => {
+    const button = form.querySelector('button[type="submit"]');
+    button.disabled = !ready;
+    button.textContent = ready ? READY_LABEL : WAITING_LABEL;
+  };
+
   window.onTurnstileLoad = () => {
     document.querySelectorAll('form.signup').forEach((form) => {
+      setReady(form, false);
       const id = window.turnstile.render(form.querySelector('.turnstile-slot'), {
         sitekey: TURNSTILE_SITE_KEY,
         action: 'signup',
         theme: 'auto',
         'response-field': false,
+        callback: () => setReady(form, true),
+        'expired-callback': () => setReady(form, false),
+        'error-callback': () => setReady(form, false),
       });
       widgets.set(form, id);
     });
@@ -89,7 +102,11 @@
         status.textContent = (err && err.message) || 'Something went wrong.';
         button.disabled = false;
         // Turnstile tokens are single-use; get a fresh one for the retry.
-        if (window.turnstile && widgets.has(form)) window.turnstile.reset(widgets.get(form));
+        // The button greys out again until the new check completes.
+        if (window.turnstile && widgets.has(form)) {
+          setReady(form, false);
+          window.turnstile.reset(widgets.get(form));
+        }
         return;
       }
 
