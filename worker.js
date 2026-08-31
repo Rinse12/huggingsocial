@@ -59,7 +59,7 @@ async function subscribe(request, env) {
   const token = String(body.turnstileToken || '');
   if (!token) return reply({ error: 'Please complete the human check.' }, 400);
   if (!(await verifyTurnstile(env, token, request.headers.get('CF-Connecting-IP')))) {
-    return reply({ error: 'Human check failed — please try again.' }, 400);
+    return reply({ error: 'Human check failed. Please try again.' }, 400);
   }
 
   const tags = (Array.isArray(body.tags) ? body.tags : []).filter((t) => ALLOWED_TAGS.has(t));
