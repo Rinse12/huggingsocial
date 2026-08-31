@@ -18,11 +18,175 @@
   });
 })();
 
-// Signup form: one template, rendered in the hero and at the bottom.
+// Signup form: one template, rendered inside the signup dialog.
 (function () {
   const tpl = document.getElementById('signup-template');
   document.querySelectorAll('.signup-wrap').forEach((wrap) => {
     wrap.appendChild(tpl.content.cloneNode(true));
+  });
+})();
+
+// Signup dialog: every [data-signup-open] button opens the one modal.
+(function () {
+  const dialog = document.getElementById('signup-dialog');
+
+  document.querySelectorAll('[data-signup-open]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      dialog.showModal();
+      window.renderTurnstileWidgets();
+    });
+  });
+
+  dialog
+    .querySelector('[data-dialog-close]')
+    .addEventListener('click', () => dialog.close());
+
+  // Backdrop click closes: the dialog element itself is only the click target
+  // outside its content box. Esc already works natively.
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+})();
+
+// Hero "how it works" vignettes: three small animated SVG scenes (publish to
+// a hub, index spreads over Bitsocial, peers swarm the weights over
+// BitTorrent). Packets only move when the OS doesn't ask for reduced motion.
+(function () {
+  const NS = 'http://www.w3.org/2000/svg';
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const el = (name, attrs, parent) => {
+    const node = document.createElementNS(NS, name);
+    for (const key in attrs) node.setAttribute(key, attrs[key]);
+    if (parent) parent.appendChild(node);
+    return node;
+  };
+  const dashedLine = (svg, a, b) =>
+    el('line', {
+      x1: a[0], y1: a[1], x2: b[0], y2: b[1],
+      stroke: 'var(--muted)', 'stroke-width': 1,
+      'stroke-dasharray': '3 4', opacity: 0.6,
+    }, svg);
+  const thickLine = (svg, a, b) =>
+    el('line', {
+      x1: a[0], y1: a[1], x2: b[0], y2: b[1],
+      stroke: 'var(--accent)', 'stroke-width': 2.5,
+      'stroke-linecap': 'round', opacity: 0.4,
+    }, svg);
+  const glide = (node, from, to, dur, begin) =>
+    el('animateMotion', {
+      dur: dur + 's', begin: begin + 's', repeatCount: 'indefinite',
+      path: 'M' + from[0] + ' ' + from[1] + ' L' + to[0] + ' ' + to[1],
+    }, node);
+  const tag = (svg, x, y, text, anchor) => {
+    el('text', {
+      x, y, fill: 'var(--muted)',
+      'font-family': 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+      'font-size': 9.5, 'text-anchor': anchor || 'middle',
+    }, svg).textContent = text;
+  };
+  const person = (svg, x, y) => {
+    el('circle', {
+      cx: x, cy: y - 6, r: 4, fill: 'var(--bg)',
+      stroke: 'var(--fg)', 'stroke-width': 1.6,
+    }, svg);
+    el('path', {
+      d: 'M' + (x - 7) + ' ' + (y + 9) + ' c 0 -8, 14 -8, 14 0',
+      fill: 'none', stroke: 'var(--fg)', 'stroke-width': 1.6, 'stroke-linecap': 'round',
+    }, svg);
+  };
+  const monitor = (svg, x, y, accent) => {
+    const stroke = accent ? 'var(--accent)' : 'var(--fg)';
+    el('rect', {
+      x: x - 9, y: y - 8, width: 18, height: 12, rx: 1.5,
+      fill: 'var(--bg)', stroke, 'stroke-width': 1.6,
+    }, svg);
+    el('line', { x1: x, y1: y + 4, x2: x, y2: y + 8, stroke, 'stroke-width': 1.6 }, svg);
+    el('line', {
+      x1: x - 5, y1: y + 8, x2: x + 5, y2: y + 8,
+      stroke, 'stroke-width': 1.6, 'stroke-linecap': 'round',
+    }, svg);
+  };
+  const hubIcon = (svg, x, y) => {
+    el('circle', {
+      cx: x, cy: y, r: 11, fill: 'none',
+      stroke: 'var(--accent)', 'stroke-width': 1.4, class: 'hub-ring',
+    }, svg);
+    el('circle', { cx: x, cy: y, r: 6, fill: 'var(--accent)' }, svg);
+  };
+  // A signed-listing document: card with text lines and a signature seal.
+  const signedDoc = (svg) => {
+    const g = el('g', {}, svg);
+    el('rect', {
+      x: -5, y: -7, width: 10, height: 14, rx: 1,
+      fill: 'var(--bg)', stroke: 'var(--fg)', 'stroke-width': 1.4,
+    }, g);
+    el('line', { x1: -2.5, y1: -2.5, x2: 2.5, y2: -2.5, stroke: 'var(--fg)', 'stroke-width': 1, opacity: 0.55 }, g);
+    el('line', { x1: -2.5, y1: 0.5, x2: 2.5, y2: 0.5, stroke: 'var(--fg)', 'stroke-width': 1, opacity: 0.55 }, g);
+    el('circle', { cx: 4, cy: 5, r: 3.4, fill: 'var(--accent)' }, g);
+    el('path', {
+      d: 'M2.4 5.2 l1.2 1.4 l2.4 -3', fill: 'none',
+      stroke: 'var(--accent-fg)', 'stroke-width': 1.2, 'stroke-linecap': 'round',
+    }, g);
+    return g;
+  };
+
+  const VIGNETTES = {
+    publish(svg) {
+      dashedLine(svg, [40, 20], [254, 20]);
+      el('path', { d: 'M248 16 L256 20 L248 24 Z', fill: 'var(--muted)', opacity: 0.7 }, svg);
+      if (!reduced) glide(signedDoc(svg), [46, 20], [240, 20], 5, 0);
+      person(svg, 30, 20);
+      hubIcon(svg, 272, 20);
+      tag(svg, 30, 46, 'publisher');
+      tag(svg, 147, 10, 'signed listing');
+      tag(svg, 272, 46, 'hub');
+    },
+    spread(svg) {
+      const ends = [[224, 12], [260, 26], [224, 40]];
+      ends.forEach((p, i) => {
+        dashedLine(svg, [42, 22], p);
+        if (!reduced) {
+          const card = el('rect', {
+            x: -2, y: -2.8, width: 4, height: 5.6, rx: 0.8, fill: 'var(--muted)',
+          }, svg);
+          glide(card, [42, 22], p, 2.8, -(i * 0.9));
+        }
+      });
+      [[238, 12], [274, 26], [238, 40]].forEach((p) => monitor(svg, p[0], p[1]));
+      hubIcon(svg, 28, 22);
+      tag(svg, 28, 46, 'hub');
+      tag(svg, 135, 10, 'listing + discussion');
+      tag(svg, 274, 48, 'peers');
+    },
+    swarm(svg) {
+      const you = [26, 22];
+      const a = [105, 12];
+      const b = [185, 34];
+      const c = [264, 14];
+      const edges = [[you, a], [you, b], [a, b], [a, c], [b, c]];
+      edges.forEach((e) => thickLine(svg, e[0], e[1]));
+      if (!reduced) {
+        edges.forEach((e, i) => {
+          const from = i % 2 ? e[1] : e[0];
+          const to = i % 2 ? e[0] : e[1];
+          const chunk = el('rect', {
+            x: -2.5, y: -2.5, width: 5, height: 5, rx: 1, fill: 'var(--accent)',
+          }, svg);
+          glide(chunk, from, to, 2.2 + (i % 3) * 0.6, -(i * 0.8));
+        });
+      }
+      monitor(svg, a[0], a[1]);
+      monitor(svg, b[0], b[1]);
+      monitor(svg, c[0], c[1]);
+      monitor(svg, you[0], you[1], true);
+      tag(svg, 26, 46, 'you');
+      tag(svg, 185, 8, 'weight chunks');
+    },
+  };
+
+  document.querySelectorAll('[data-vignette]').forEach((svg) => {
+    VIGNETTES[svg.dataset.vignette](svg);
   });
 })();
 
@@ -44,7 +208,13 @@
     button.textContent = ready ? READY_LABEL : WAITING_LABEL;
   };
 
-  window.onTurnstileLoad = () => {
+  // The widget renders lazily on the dialog's first open: it mis-sizes inside
+  // hidden containers, and most visitors never open the form at all.
+  let scriptReady = false;
+  let widgetsRendered = false;
+  window.renderTurnstileWidgets = () => {
+    if (widgetsRendered || !scriptReady) return;
+    widgetsRendered = true;
     document.querySelectorAll('form.signup').forEach((form) => {
       setReady(form, false);
       const id = window.turnstile.render(form.querySelector('.turnstile-slot'), {
@@ -58,6 +228,14 @@
       });
       widgets.set(form, id);
     });
+  };
+
+  window.onTurnstileLoad = () => {
+    scriptReady = true;
+    // If the visitor beat the script to the dialog, render now.
+    if (document.getElementById('signup-dialog').open) {
+      window.renderTurnstileWidgets();
+    }
   };
 
   document.querySelectorAll('form.signup').forEach((form) => {

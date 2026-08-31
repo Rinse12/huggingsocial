@@ -41,9 +41,9 @@
         <a href="#how">How it works</a>
         <a href="#roadmap">Roadmap</a>
         <a href="#faq">FAQ</a>
-        <a href="https://github.com/Rinse12/huggingsocial" rel="noopener"
-          >GitHub</a
-        >
+        <button type="button" class="button nav-signup" data-signup-open>
+          Sign up
+        </button>
         <button
           id="theme-toggle"
           class="theme-toggle"
@@ -59,15 +59,63 @@
 
     <main>
       <section class="hero">
-        <h1>Find, discuss and download AI models. Peer to peer.</h1>
-        <p>
-          HuggingSocial is an AI platform and a model hub that no company owns.
-          Anyone can publish a model straight to the network, and the list of
-          models, the model cards, the comments and the votes live on a
-          peer-to-peer network.
-        </p>
-        <div class="signup-wrap" id="signup">
-          <!-- form is cloned here by main.js -->
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <h1>Find, discuss and download AI models. Peer to peer.</h1>
+            <p>
+              HuggingSocial is an AI platform and a model hub that no company
+              owns. Anyone can publish a model straight to the network, and the
+              list of models, the model cards, the comments and the votes live
+              on a peer-to-peer network.
+            </p>
+            <p class="hero-cta">
+              <button type="button" class="button" data-signup-open>
+                Join the waitlist / Contribute
+              </button>
+              <a class="hero-secondary" href="#how">How it works ↓</a>
+            </p>
+          </div>
+          <div class="hero-art">
+            <div class="story-step">
+              <svg
+                viewBox="0 0 300 52"
+                data-vignette="publish"
+                role="img"
+                aria-label="A publisher sends a signed listing to a hub"
+              ></svg>
+              <p class="story-cap">
+                <span class="step">1</span>A publisher posts a model to a hub as
+                a <b>signed listing</b>
+                <small>· anyone can, no account or permission</small>
+              </p>
+            </div>
+            <div class="story-step">
+              <svg
+                viewBox="0 0 300 52"
+                data-vignette="spread"
+                role="img"
+                aria-label="The hub's listing and discussion spread to peers"
+              ></svg>
+              <p class="story-cap">
+                <span class="step">2</span>Hubs spread the listing and its
+                discussion <b>peer to peer</b>
+                <small>· over Bitsocial, nobody can take them down</small>
+              </p>
+            </div>
+            <div class="story-step">
+              <svg
+                viewBox="0 0 300 52"
+                data-vignette="swarm"
+                role="img"
+                aria-label="Peers, including you, exchange and seed the model weights"
+              ></svg>
+              <p class="story-cap">
+                <span class="step">3</span>Peers <b>download and seed</b> the
+                weights
+                <small>· over BitTorrent, keeping every model alive</small>
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -172,7 +220,11 @@
             >GPL-3.0</a
           >: the clients, the tooling, this website. If you would like to help
           in development or designing this, or can run a hub or a seedbox, tick
-          a box in the <a href="#signup">signup form</a> or come say hi on
+          a box in the
+          <button type="button" class="link-button" data-signup-open>
+            signup form</button
+          >
+          or come say hi on
           <a href="https://github.com/Rinse12/huggingsocial" rel="noopener"
             >GitHub</a
           >.
@@ -186,8 +238,7 @@
           <p>
             We're building the MVP: the <code>hs</code> CLI, the local
             <code>HF_ENDPOINT</code> node, and a first hub mirroring popular
-            models. Sign up above and we'll email you when there's something to
-            run.
+            models. Sign up and we'll email you when there's something to run.
           </p>
         </details>
         <details>
@@ -261,7 +312,9 @@
           Get an email when there's something to run, or tell us how you'd like
           to help.
         </p>
-        <a class="button" href="#signup">Sign up ↑</a>
+        <button type="button" class="button" data-signup-open>
+          Join the waitlist / Contribute
+        </button>
       </section>
     </main>
 
@@ -290,6 +343,22 @@
         or Nvidia.
       </p>
     </footer>
+
+    <!-- Signup modal. main.js clones the form template into it and wires
+         every [data-signup-open] button to showModal(). -->
+    <dialog id="signup-dialog" aria-label="Sign up">
+      <button
+        type="button"
+        class="dialog-close"
+        data-dialog-close
+        aria-label="Close"
+      >
+        ×
+      </button>
+      <div class="signup-wrap">
+        <!-- form is cloned here by main.js -->
+      </div>
+    </dialog>
 
     <!-- Signup form template. main.js clones it into each .signup-wrap. -->
     <template id="signup-template">

@@ -139,3 +139,47 @@ footer p { margin: 0.3rem 0; }
   border-radius: 8px; padding: 0.7rem 1.3rem; font-weight: 600;
 }
 .button:hover { filter: brightness(1.08); }
+button.button { font: inherit; font-weight: 600; border: none; cursor: pointer; }
+.nav-signup { padding: 0.45rem 0.95rem; font-size: 0.9rem; }
+
+.hero-grid { display: grid; gap: 1.5rem 2.5rem; align-items: center; }
+@media (min-width: 720px) {
+  .hero-grid:has(.hero-art) { grid-template-columns: minmax(0, 1fr) minmax(240px, 320px); }
+}
+.hero-art { display: grid; gap: 1.1rem; align-content: center; }
+.story-step { display: grid; gap: 0.4rem; }
+.story-step svg { width: 100%; height: auto; display: block; }
+.story-cap { font-size: 0.82rem; line-height: 1.45; margin: 0; }
+.story-cap .step {
+  color: var(--accent); font-weight: 700; margin-right: 0.3rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.story-cap small { color: var(--muted); }
+.hub-ring { transform-box: fill-box; transform-origin: center; animation: ringPulse 3.4s ease-out infinite; }
+@keyframes ringPulse {
+  0% { transform: scale(0.72); opacity: 0.7; }
+  70%, 100% { transform: scale(1.28); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .hub-ring { animation: none; } }
+.hero-cta { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; margin: 1.5rem 0 0; }
+.hero-secondary { color: var(--muted); font-weight: 600; text-decoration: none; }
+.hero-secondary:hover { color: var(--fg); }
+
+.link-button {
+  background: none; border: none; padding: 0; font: inherit;
+  color: var(--accent); text-decoration: underline; cursor: pointer;
+}
+
+#signup-dialog {
+  border: 1px solid var(--border); border-radius: 12px; padding: 0;
+  background: var(--card); color: var(--fg);
+  width: min(560px, calc(100vw - 2rem));
+}
+#signup-dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
+#signup-dialog .signup { margin-top: 0; border: none; }
+.dialog-close {
+  position: absolute; top: 0.5rem; right: 0.5rem; z-index: 1;
+  background: none; border: none; color: var(--muted);
+  font-size: 1.5rem; line-height: 1; width: 2rem; height: 2rem; cursor: pointer;
+}
+.dialog-close:hover { color: var(--fg); }
