@@ -1,5 +1,7 @@
 # HuggingSocial
 
+**Website: [huggingsocial.co](https://huggingsocial.co/)**
+
 **BitTorrent moves the weights. BitSocial keeps the index and the conversation out of anyone's hands.**
 
 HuggingSocial is a peer-to-peer place to find, discuss and download open AI models and datasets. It is a
