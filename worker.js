@@ -1,5 +1,7 @@
-// Cloudflare Worker: serves web/ as static assets and exposes POST /api/subscribe,
-// which creates a Buttondown subscriber through the authenticated API. Going
+// Cloudflare Worker: serves web/ as static assets and exposes POST /api/subscribe
+// and POST /api/e (first-party analytics, see recordEvent).
+//
+// /api/subscribe creates a Buttondown subscriber through the authenticated API. Going
 // through the API (rather than Buttondown's embed form) means no CAPTCHA page and
 // no redirect, so the signup widget can stay on the page.
 //
@@ -94,12 +96,48 @@ async function subscribe(request, env) {
   return reply({ error: detail || 'Could not subscribe right now. Please try again later.' }, status);
 }
 
+// First-party analytics (main.js beacons here). Deliberately records nothing that
+// identifies a visitor: no IP, no user agent, no cookie, no id of any kind - only
+// the event, a short label, the path, and the referring site. Cloudflare Web
+// Analytics covers pageviews; this covers read depth and which CTA was used.
+const EVENTS = new Set(['scroll', 'cta', 'signup_submit', 'faq', 'outbound']);
+const noContent = () => new Response(null, { status: 204 });
+
+async function recordEvent(request, env) {
+  // The Analytics Engine binding is optional: without it this is a no-op rather
+  // than a 500, so the site still deploys before the dataset exists.
+  if (!env.ANALYTICS) return noContent();
+
+  let body;
+  try { body = await request.json(); } catch (_) { return noContent(); }
+
+  const event = String(body.event || '');
+  if (!EVENTS.has(event)) return noContent();
+
+  env.ANALYTICS.writeDataPoint({
+    indexes: [event],
+    blobs: [
+      event,
+      String(body.label || '').slice(0, 80),
+      String(body.path || '/').slice(0, 120),
+      String(body.ref || '').slice(0, 200),
+      (request.cf && request.cf.country) || '',
+    ],
+    doubles: [1],
+  });
+  return noContent();
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === '/api/subscribe') {
       if (request.method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
       return subscribe(request, env);
+    }
+    if (url.pathname === '/api/e') {
+      if (request.method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
+      return recordEvent(request, env);
     }
     return env.ASSETS.fetch(request);
   },

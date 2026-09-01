@@ -235,35 +235,59 @@
     button.textContent = ready ? READY_LABEL : WAITING_LABEL;
   };
 
-  // The widget renders lazily on the dialog's first open: it mis-sizes inside
-  // hidden containers, and most visitors never open the form at all.
+  // Widgets render per container, and only once that container is visible: the
+  // widget mis-sizes inside a hidden element, and most visitors never reach
+  // either form. Containers asked for before the script lands are queued.
   let scriptReady = false;
-  let widgetsRendered = false;
-  window.renderTurnstileWidgets = () => {
-    if (widgetsRendered || !scriptReady) return;
-    widgetsRendered = true;
-    document.querySelectorAll('form.signup').forEach((form) => {
-      setReady(form, false);
-      const id = window.turnstile.render(form.querySelector('.turnstile-slot'), {
-        sitekey: TURNSTILE_SITE_KEY,
-        action: 'signup',
-        theme: 'auto',
-        'response-field': false,
-        callback: () => setReady(form, true),
-        'expired-callback': () => setReady(form, false),
-        'error-callback': () => setReady(form, false),
-      });
-      widgets.set(form, id);
+  const pending = new Set();
+
+  const renderForm = (form) => {
+    if (widgets.has(form)) return;
+    setReady(form, false);
+    const id = window.turnstile.render(form.querySelector('.turnstile-slot'), {
+      sitekey: TURNSTILE_SITE_KEY,
+      action: 'signup',
+      theme: 'auto',
+      'response-field': false,
+      callback: () => setReady(form, true),
+      'expired-callback': () => setReady(form, false),
+      'error-callback': () => setReady(form, false),
     });
+    widgets.set(form, id);
+  };
+
+  window.renderTurnstileWidgets = (root) => {
+    const scope = root || document.getElementById('signup-dialog');
+    if (!scriptReady) {
+      pending.add(scope);
+      return;
+    }
+    scope.querySelectorAll('form.signup').forEach(renderForm);
   };
 
   window.onTurnstileLoad = () => {
     scriptReady = true;
+    const queued = [...pending];
+    pending.clear();
+    queued.forEach((scope) => window.renderTurnstileWidgets(scope));
     // If the visitor beat the script to the dialog, render now.
     if (document.getElementById('signup-dialog').open) {
       window.renderTurnstileWidgets();
     }
   };
+
+  // The inline form at the bottom of the page is always in the DOM, so it gets
+  // its widget when it first scrolls into view.
+  const bottom = document.getElementById('signup-bottom');
+  if (bottom) {
+    const io = new IntersectionObserver((entries, obs) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        obs.disconnect();
+        window.renderTurnstileWidgets(bottom);
+      }
+    });
+    io.observe(bottom);
+  }
 
   document.querySelectorAll('form.signup').forEach((form) => {
     const status = form.querySelector('[data-status]');
@@ -321,5 +345,82 @@
         (n ? ` (we noted ${n} interest${n > 1 ? 's' : ''})` : '') + '.';
       form.querySelectorAll('input').forEach((i) => (i.disabled = true));
     });
+  });
+})();
+
+// First-party analytics: a beacon to our own /api/e (worker.js). No cookies, no
+// identifiers, no third-party request, nothing that survives the page - which is
+// what lets the signup form keep promising "no tracking pixels". Cloudflare Web
+// Analytics already covers pageviews and referrers; this covers the things it
+// can't see: how far people actually read, and which call to action they used.
+(function () {
+  const ref = document.referrer.slice(0, 200);
+  const send = (event, label) => {
+    const body = JSON.stringify({
+      event,
+      label: String(label || '').slice(0, 80),
+      path: location.pathname,
+      ref,
+    });
+    try {
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon('/api/e', new Blob([body], { type: 'application/json' }));
+      } else {
+        fetch('/api/e', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body,
+          keepalive: true,
+        }).catch(() => {});
+      }
+    } catch (_) {}
+  };
+
+  // How far down the page people get, as quarters, each reported once.
+  const marks = [25, 50, 75, 100];
+  let reached = 0;
+  let ticking = false;
+  const measure = () => {
+    ticking = false;
+    const doc = document.documentElement;
+    const max = doc.scrollHeight - window.innerHeight;
+    const pct = max > 0 ? (window.scrollY / max) * 100 : 100;
+    while (reached < marks.length && pct >= marks[reached]) send('scroll', marks[reached++]);
+    if (reached >= marks.length) window.removeEventListener('scroll', onScroll);
+  };
+  const onScroll = () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(measure);
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  measure();
+
+  // Which call to action got used. The label is where on the page it lives, so
+  // we can tell the hero button from the nav one from the inline form.
+  const place = (node) =>
+    node.closest('.hero') ? 'hero'
+      : node.closest('header') ? 'nav'
+      : (node.closest('section') || {}).id || 'other';
+
+  document.querySelectorAll('[data-signup-open]').forEach((btn) => {
+    btn.addEventListener('click', () => send('cta', place(btn)));
+  });
+  document.querySelectorAll('form.signup').forEach((form) => {
+    form.addEventListener('submit', () => send('signup_submit', place(form)));
+  });
+
+  // Which objections people actually open, and who leaves for the repo - for a
+  // page aimed at contributors, a click through to GitHub is a conversion.
+  document.querySelectorAll('#faq details').forEach((d) => {
+    d.addEventListener('toggle', () => {
+      if (d.open) send('faq', (d.querySelector('summary') || {}).textContent);
+    });
+  });
+  document.addEventListener('click', (event) => {
+    const a = event.target.closest && event.target.closest('a[href^="http"]');
+    if (!a) return;
+    const url = new URL(a.href);
+    if (url.host !== location.host) send('outbound', url.host + url.pathname);
   });
 })();

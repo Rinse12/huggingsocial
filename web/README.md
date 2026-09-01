@@ -14,7 +14,19 @@ Static site, no build step: `index.html`, `style.css`, `main.js`.
 `Rinse12/huggingsocial`, branch `master`, no build command, deploy command `npx wrangler deploy`.
 Custom domain: project → Domains → add `huggingsocial.co`.
 
-Analytics: Cloudflare Web Analytics is enabled on the zone with automatic snippet injection, so
-there is no analytics tag in `index.html`.
-
 Preview locally with `python3 -m http.server -d web 8000`.
+
+## Analytics
+
+Two layers, neither of which sets a cookie or loads a third-party script into the page:
+
+- **Cloudflare Web Analytics** is enabled on the zone with automatic snippet injection, so there is
+  no analytics tag in `index.html`. It covers pageviews, referrers, countries and web vitals.
+- **`POST /api/e`** (`worker.js`) is our own beacon, sent by `main.js`. It covers what Web Analytics
+  can't see: scroll depth in quarters, which CTA was clicked and where it lives on the page, signup
+  submissions, which FAQ entries get opened, and clicks out to GitHub. It records no IP, no user
+  agent and no identifier - just the event, a short label, the path and the referring site.
+
+  Rows go to the Workers Analytics Engine dataset `huggingsocial_events` (binding `ANALYTICS` in
+  `wrangler.jsonc`), queryable through the Analytics Engine SQL API. The binding is optional in
+  code: without it the endpoint returns 204 and writes nothing, so the site still deploys.

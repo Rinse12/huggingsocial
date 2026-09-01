@@ -49,7 +49,3 @@ something to run. Technical design is in [DESIGN.md](DESIGN.md); open work is in
 
 Free software, [GPL-3.0-or-later](LICENSE): the clients, the tooling, the website. Contributions
 welcome: pick something from [TODO.md](TODO.md) or open an issue.
-
-## Donations
-
-See [DONATIONS.md](DONATIONS.md) (to be added).

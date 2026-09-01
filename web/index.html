@@ -62,7 +62,7 @@
         <div class="hero-grid">
           <div class="hero-copy">
             <h1>Find, discuss and download AI models. Peer to peer.</h1>
-            <p>No company owns it, hosts it, or can shut it down.</p>
+            <p class="sub">No company owns it, hosts it, or can shut it down.</p>
             <p class="hero-cta">
               <button type="button" class="button" data-signup-open>
                 Join the waitlist / Contribute
@@ -356,9 +356,10 @@
           Get an email when there's something to run, or tell us how you'd like
           to help.
         </p>
-        <button type="button" class="button" data-signup-open>
-          Join the waitlist / Contribute
-        </button>
+        <!-- Rendered inline rather than behind the modal: anyone who read this
+             far has decided, so don't charge them another click. main.js clones
+             the same template in here. -->
+        <div class="signup-wrap"></div>
       </section>
     </main>
 
