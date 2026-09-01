@@ -36,6 +36,9 @@ Open work and undecided questions. Decisions already made are in [DESIGN.md](DES
       model = AutoModelForCausalLM.from_pretrained("mistralai/Mistral-7B-Instruct-v0.3")
       ```
 - [x] Landing page FAQ. Seed with:
+      - *Why is a social layer needed?* Hugging Face already takes down models and datasets arbitrarily, and social
+        platforms (Reddit, Discord) are the next point of control: one policy change and a model can no longer be linked
+        or discussed. With the listings and discussion P2P, nobody can take a model down as long as it is seeded.
       - *What is the social layer?* BitSocial ([bitsocial.net](https://bitsocial.net)): a peer-to-peer social protocol on
         IPFS/libp2p where communities are owned by keypairs, not accounts. Do not mention its planned payment layer/token.
       - *Is this a crypto project / is there a token?* No. HuggingSocial has no token and will not have one.
